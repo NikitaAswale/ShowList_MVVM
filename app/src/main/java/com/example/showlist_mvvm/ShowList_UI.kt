@@ -1,5 +1,7 @@
 package com.example.showlist_mvvm
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -28,13 +30,15 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewmodel.compose.viewModel
 
 @Composable
@@ -45,7 +49,7 @@ fun ShowList_UI(viewModel: PostViewModel = viewModel()){
     Box(modifier = Modifier.fillMaxSize()) {
         Column() {
             Top()
-            Middle(posts)
+            Middle(posts, viewModel)
         }
         Bottom()
     }
@@ -60,7 +64,7 @@ fun Top(){
         horizontalArrangement = Arrangement.Start,
         verticalAlignment = Alignment.CenterVertically) {
 
-        androidx.compose.material3.Icon(Icons.Default.ArrowBack, contentDescription = "",
+        Icon(Icons.Default.ArrowBack, contentDescription = "",
             Modifier.size(25.dp)
         )
 
@@ -76,19 +80,42 @@ fun Top(){
 }
 
 @Composable
-fun Middle(POST : List<Post>, viewModel: PostViewModel = viewModel()) {
+fun Middle(POST : List<Post>, viewModel: PostViewModel) {
+
+    var showList by remember { mutableStateOf(false) }
 
     Column(
         modifier = Modifier.fillMaxSize()
             .padding(20.dp)
     ) {
 
-        Button(onClick = { viewModel.fetchPost() }) {
-            Text(
-                "Show List",
-                fontSize = 18.sp,
-                modifier = Modifier.padding(4.dp)
-            )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Button(onClick = {
+                showList = true
+                viewModel.fetchPost()
+            }) {
+                Text(
+                    "Show List",
+                    fontSize = 18.sp,
+                    modifier = Modifier.padding(4.dp)
+                )
+            }
+
+            Button(onClick = {
+                showList = false
+                viewModel.fetchPost()
+
+            }) {
+                Text(
+                    "Hide List",
+                    fontSize = 18.sp,
+                    modifier = Modifier.padding(4.dp)
+                )
+            }
         }
 
         Spacer(Modifier.height(30.dp))
@@ -113,58 +140,61 @@ fun Middle(POST : List<Post>, viewModel: PostViewModel = viewModel()) {
 
         Spacer(Modifier.height(40.dp))
 
-        LazyColumn() {
+        if (showList) {
 
-            items(POST) { post ->
+            LazyColumn() {
 
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    elevation = CardDefaults.cardElevation(4.dp),
-                    colors = CardDefaults.cardColors(containerColor = Color(0xFFEAF6FF))
-                ) {
+                items(POST) { post ->
 
-                    Row(
-                        Modifier.padding(16.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.Top
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        elevation = CardDefaults.cardElevation(4.dp),
+                        colors = CardDefaults.cardColors(containerColor = Color(0xFFEAF6FF))
                     ) {
-                        Icon(
-                            Icons.Default.AccountCircle, contentDescription = "",
-                            Modifier.size(50.dp)
-                        )
 
-                        Spacer(Modifier.width(8.dp))
-
-                        Column() {
-                            Text(
-                                "${post.name}",
-                                fontSize = 20.sp
-                            )
-
-                            Spacer(Modifier.height(6.dp))
-
-                            Text(
-                                "${post.body}",
-                                fontSize = 18.sp,
-                                color = Color.Gray
-                            )
-                        }
                         Row(
-                            Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.End,
+                            Modifier.padding(16.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.Top
                         ) {
-
-                            Text(
-                                "${post.id}",
-                                fontSize = 16.sp,
-                                color = Color.Red
+                            Icon(
+                                Icons.Default.AccountCircle, contentDescription = "",
+                                Modifier.size(50.dp)
                             )
-                        }
-                    }
 
+                            Spacer(Modifier.width(8.dp))
+
+                            Column() {
+                                Text(
+                                    "${post.name}",
+                                    fontSize = 20.sp
+                                )
+
+                                Spacer(Modifier.height(6.dp))
+
+                                Text(
+                                    "${post.body}",
+                                    fontSize = 18.sp,
+                                    color = Color.Gray
+                                )
+                            }
+                            Row(
+                                Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.End,
+                                verticalAlignment = Alignment.Top
+                            ) {
+
+                                Text(
+                                    "${post.id}",
+                                    fontSize = 16.sp,
+                                    color = Color.Red
+                                )
+                            }
+                        }
+
+                    }
+                    Spacer(Modifier.height(20.dp))
                 }
-                Spacer(Modifier.height(20.dp))
             }
         }
     }
@@ -176,20 +206,21 @@ fun Bottom(){
     Row(modifier = Modifier.fillMaxSize(),
         verticalAlignment = Alignment.Bottom) {
         Row(modifier = Modifier.fillMaxWidth()
+            .background(color = Color.White)
             .padding(20.dp),
             horizontalArrangement = Arrangement.SpaceEvenly,
             verticalAlignment = Alignment.CenterVertically) {
 
-            androidx.compose.material3.Icon(Icons.Default.Home, contentDescription = "",
+            Icon(Icons.Default.Home, contentDescription = "",
                 Modifier.size(25.dp))
 
-            androidx.compose.material3.Icon(Icons.Default.Search, contentDescription = "",
+            Icon(Icons.Default.Search, contentDescription = "",
                 Modifier.size(25.dp))
 
-            androidx.compose.material3.Icon(Icons.Default.Notifications, contentDescription = "",
+            Icon(Icons.Default.Notifications, contentDescription = "",
                 Modifier.size(25.dp))
 
-            androidx.compose.material3.Icon(Icons.Default.Person, contentDescription = "",
+            Icon(Icons.Default.Person, contentDescription = "",
                 Modifier.size(25.dp))
         }
     }
