@@ -99,7 +99,7 @@ fun Middle(POST : List<Post>, viewModel: PostViewModel) {
                 viewModel.fetchPost()
             }) {
                 Text(
-                    "Show List",
+                    "Show List ",
                     fontSize = 18.sp,
                     modifier = Modifier.padding(4.dp)
                 )
